@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model User {
+  id        Int       @id @default(autoincrement())
+  email     String    @unique
+  password  String
+  name      String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  accounts  Account[]
+}
+
+model Account {
+  id            Int       @id @default(autoincrement())
+  userId        Int
+  accountNumber String    @unique
+  balance       Decimal   @default(0.00) @db.Decimal(15, 2)
+  currency      String    @default("USD")
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  user                 User          @relation(fields: [userId], references: [id])
+  sentTransactions     Transaction[] @relation("SentTransactions")
+  receivedTransactions Transaction[] @relation("ReceivedTransactions")
+}
+
+model Transaction {
+  id              Int       @id @default(autoincrement())
+  fromAccountId   Int
+  toAccountId     Int
+  amount          Decimal   @db.Decimal(15, 2)
+  currency        String    @default("USD")
+  status          String    @default("COMPLETED")
+  reference       String    @unique
+  note            String?
+  createdAt       DateTime  @default(now())
+
+  fromAccount     Account   @relation("SentTransactions", fields: [fromAccountId], references: [id])
+  toAccount       Account   @relation("ReceivedTransactions", fields: [toAccountId], references: [id])
+}
